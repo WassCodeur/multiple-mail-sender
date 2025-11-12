@@ -1,0 +1,8 @@
+imapclient
+python-dotenv
+rich
+python-multipart
+fastapi
+jinja2
+uvicorn
+pydantic

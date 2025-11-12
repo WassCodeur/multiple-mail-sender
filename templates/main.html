@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Email Sender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8f5e9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            position: relative;
+        }
+
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 5px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            padding: 5px;
+        }
+
+        .lang-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: transparent;
+            color: #666;
+        }
+
+        .lang-btn.active {
+            background: #056D1E;
+            color: white;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #056D1E;
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .file-upload {
+            border: 2px dashed #056D1E;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f0f8f2;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            background: #e0f2e5;
+            border-color: #045018;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            color: #056D1E;
+            font-weight: 600;
+        }
+
+        .email-list {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .email-count {
+            color: #056D1E;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #056D1E;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: #045018;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #999;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .remove-btn {
+            display: block;
+            margin: 10px auto;
+            padding: 5px 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .editor-toolbar {
+            background: #f8f9fa;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .editor-btn {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .editor-btn:hover {
+            background: #e9ecef;
+        }
+
+        .editor-btn.active {
+            background: #056D1E;
+            color: white;
+            border-color: #056D1E;
+        }
+
+        #messageEditor {
+            min-height: 200px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+
+        #messageEditor:focus {
+            border-color: #056D1E;
+        }
+
+        .format-group {
+            display: flex;
+            gap: 5px;
+            padding-right: 10px;
+            border-right: 1px solid #ddd;
+        }
+
+        .format-group:last-child {
+            border-right: none;
+        }
+
+        .social-media-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .social-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .social-icon.facebook { background: #1877f2; color: white; }
+        .social-icon.twitter { background: #1da1f2; color: white; }
+        .social-icon.linkedin { background: #0077b5; color: white; }
+        .social-icon.instagram { background: #e4405f; color: white; }
+        .social-icon.youtube { background: #ff0000; color: white; }
+        .social-icon.tiktok { background: #000000; color: white; }
+        .social-icon.whatsapp { background: #25d366; color: white; }
+
+        .social-input-group input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="language-toggle">
+            <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+            <button class="lang-btn" onclick="setLanguage('fr')">Français</button>
+        </div>
+
+        <h1 data-en="📧 Bulk Email Sender" data-fr="📧 Envoi d'Emails en Masse">📧 Bulk Email Sender</h1>
+        <p class="subtitle" data-en="Send emails to multiple recipients at once" data-fr="Envoyez des emails à plusieurs destinataires en une seule fois">Send emails to multiple recipients at once</p>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="section">
+            <label for="subject" data-en="Email Subject:" data-fr="Objet du mail :">Email Subject:</label>
+            <input type="text" id="subject" data-placeholder-en="Enter your email subject" data-placeholder-fr="Entrez l'objet de votre email" placeholder="Enter your email subject">
+        </div>
+
+        <div class="section">
+            <label for="message" data-en="Message:" data-fr="Message :">Message:</label>
+            <div class="editor-toolbar">
+                <div class="format-group">
+                    <button type="button" class="editor-btn" onclick="formatText('bold')" title="Bold"><b>B</b></button>
+                    <button type="button" class="editor-btn" onclick="formatText('italic')" title="Italic"><i>I</i></button>
+                    <button type="button" class="editor-btn" onclick="formatText('underline')" title="Underline"><u>U</u></button>
+                </div>
+                <div class="format-group">
+                    <button type="button" class="editor-btn" onclick="formatText('insertUnorderedList')" title="Bullet List">• List</button>
+                    <button type="button" class="editor-btn" onclick="formatText('insertOrderedList')" title="Numbered List">1. List</button>
+                </div>
+                <div class="format-group">
+                    <button type="button" class="editor-btn" onclick="insertLink()" title="Insert Link">🔗 Link</button>
+                </div>
+                <div class="format-group">
+                    <button type="button" class="editor-btn" onclick="formatText('removeFormat')" title="Clear Format">✕ Clear</button>
+                </div>
+            </div>
+            <div id="messageEditor" contenteditable="true" data-placeholder-en="Write your message here... You can format text using the toolbar above." data-placeholder-fr="Écrivez votre message ici... Vous pouvez formater le texte avec la barre d'outils ci-dessus."></div>
+        </div>
+
+        <div class="section">
+            <label for="signature" data-en="Email Signature:" data-fr="Signature du mail :">Email Signature:</label>
+            <textarea id="signature" rows="4" data-placeholder-en="Add your signature (name, position, contact, etc.)&#10;Example:&#10;Best regards,&#10;John Doe&#10;Marketing Director&#10;Tel: +123 456 789" data-placeholder-fr="Ajoutez votre signature (nom, poste, coordonnées, etc.)&#10;Exemple:&#10;Cordialement,&#10;Jean Dupont&#10;Directeur Marketing&#10;Tel: +123 456 789" placeholder="Add your signature (name, position, contact, etc.)&#10;Example:&#10;Best regards,&#10;John Doe&#10;Marketing Director&#10;Tel: +123 456 789"></textarea>
+        </div>
+
+        <div class="section">
+            <label data-en="Signature Logo (optional):" data-fr="Logo pour la signature (optionnel) :">Signature Logo (optional):</label>
+            <div class="file-upload" onclick="document.getElementById('logoFile').click()">
+                <p data-en="🖼️ Click here to add a logo" data-fr="🖼️ Cliquez ici pour ajouter un logo">🖼️ Click here to add a logo</p>
+                <p style="font-size: 12px; color: #999; margin-top: 5px;" data-en="Accepted formats: JPG, PNG, GIF" data-fr="Formats acceptés: JPG, PNG, GIF">Accepted formats: JPG, PNG, GIF</p>
+                <input type="file" id="logoFile" accept="image/*">
+                <div id="logoInfo" class="file-info"></div>
+            </div>
+            <div id="logoPreview" style="display: none; margin-top: 15px; text-align: center;">
+                <img id="logoImg" style="max-width: 200px; max-height: 100px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <button class="remove-btn" onclick="removeLogo()" data-en="Remove logo" data-fr="Supprimer le logo">Remove logo</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <label data-en="Social Media Links (optional):" data-fr="Liens des réseaux sociaux (optionnel) :">Social Media Links (optional):</label>
+            <div class="social-media-section">
+                <div class="social-input-group">
+                    <div class="social-icon facebook">f</div>
+                    <input type="url" id="facebook" placeholder="https://facebook.com/yourpage">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon twitter">𝕏</div>
+                    <input type="url" id="twitter" placeholder="https://twitter.com/yourhandle">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon linkedin">in</div>
+                    <input type="url" id="linkedin" placeholder="https://linkedin.com/in/yourprofile">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon instagram">📷</div>
+                    <input type="url" id="instagram" placeholder="https://instagram.com/yourhandle">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon youtube">▶</div>
+                    <input type="url" id="youtube" placeholder="https://youtube.com/@yourchannel">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon whatsapp">📱</div>
+                    <input type="url" id="whatsapp" placeholder="https://wa.me/1234567890">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon discord">🎮</div>
+                    <input type="url" id="discord" placeholder="https://discord.gg/yourserver">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon github">🐙</div>
+                    <input type="url" id="github" placeholder="https://github.com/yourprofile">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon tiktok">🎵</div>
+                    <input type="url" id="tiktok" placeholder="https://tiktok.com/@yourhandle">
+                </div>
+                <div class="social-input-group">
+                    <div class="social-icon mastodon">🦣</div>
+                    <input type="url" id="mastodon" placeholder="https://mastodon.social/@yourhandle">
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <label data-en="Recipients list:" data-fr="Liste des destinataires :">Recipients list:</label>
+            <textarea id="emailList" rows="5" data-placeholder-en="Enter email addresses separated by commas or line breaks&#10;Example: email1@example.com, email2@example.com" data-placeholder-fr="Entrez les adresses email séparées par des virgules ou des retours à la ligne&#10;Exemple: email1@example.com, email2@example.com" placeholder="Enter email addresses separated by commas or line breaks&#10;Example: email1@example.com, email2@example.com"></textarea>
+            <div id="emailCount" class="email-count"></div>
+        </div>
+
+        <div class="divider">OR</div>
+
+        <div class="section">
+            <label data-en="Import CSV file:" data-fr="Importer un fichier CSV :">Import CSV file:</label>
+            <div class="file-upload" onclick="document.getElementById('csvFile').click()">
+                <p data-en="📁 Click here to select a CSV file" data-fr="📁 Cliquez ici pour sélectionner un fichier CSV">📁 Click here to select a CSV file</p>
+                <p style="font-size: 12px; color: #999; margin-top: 5px;" data-en="File must contain a column with email addresses" data-fr="Le fichier doit contenir une colonne avec les adresses email">File must contain a column with email addresses</p>
+                <input type="file" id="csvFile" accept=".csv">
+                <div id="fileInfo" class="file-info"></div>
+            </div>
+        </div>
+
+        <div id="extractedEmails" class="email-list" style="display: none;">
+            <strong data-en="Extracted emails from CSV:" data-fr="Emails extraits du CSV :">Extracted emails from CSV:</strong>
+            <div id="emailListDisplay"></div>
+        </div>
+
+        <button class="btn" onclick="sendEmails()" data-en="✉️ Send Emails" data-fr="✉️ Envoyer les emails">✉️ Send Emails</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <script>
+        let extractedEmails = [];
+        let recipientsData = [];
+        let logoBase64 = null;
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                emailsDetected: 'email(s) detected',
+                logoSelected: 'Logo selected:',
+                fileSelected: 'File selected:',
+                invalidEmail: 'No valid email addresses found in the CSV file',
+                readError: 'Error reading file:',
+                enterSubject: 'Please enter an email subject',
+                writeMessage: 'Please write a message',
+                enterEmail: 'Please enter or import at least one email address',
+                important: '⚠️ IMPORTANT: This demo cannot send real emails. You must connect this interface to a backend service (API) for actual sending.',
+                readyToSend: '\n\nEmails ready to send:',
+                checkConsole: '\nCheck the console for details.',
+                total: 'Total:',
+                invalidImageFile: 'Please select a valid image file'
+            },
+            fr: {
+                emailsDetected: 'email(s) détecté(s)',
+                logoSelected: 'Logo sélectionné:',
+                fileSelected: 'Fichier sélectionné:',
+                invalidEmail: 'Aucune adresse email valide trouvée dans le fichier CSV',
+                readError: 'Erreur lors de la lecture du fichier:',
+                enterSubject: 'Veuillez entrer un objet pour votre email',
+                writeMessage: 'Veuillez écrire un message',
+                enterEmail: 'Veuillez entrer ou importer au moins une adresse email',
+                important: '⚠️ IMPORTANT: Cette démo ne peut pas envoyer de vrais emails. Vous devez connecter cette interface à un service backend (API) pour l\'envoi réel.',
+                readyToSend: '\n\nEmails prêts à être envoyés:',
+                checkConsole: '\nConsultez la console pour voir les détails.',
+                total: 'Total:',
+                invalidImageFile: 'Veuillez sélectionner un fichier image valide'
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+                el.textContent = el.getAttribute('data-' + lang);
+            });
+
+            document.querySelectorAll('[data-placeholder-' + lang + ']').forEach(el => {
+                if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+                    el.placeholder = el.getAttribute('data-placeholder-' + lang);
+                }
+            });
+
+            updateEmailCount();
+        }
+
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('messageEditor').focus();
+        }
+
+        function insertLink() {
+            const url = prompt(currentLang === 'en' ? 'Enter URL:' : 'Entrez l\'URL:');
+            if (url) {
+                document.execCommand('createLink', false, url);
+            }
+            document.getElementById('messageEditor').focus();
+        }
+
+        function htmlToPlainText(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            
+            temp.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+            temp.querySelectorAll('p').forEach(p => {
+                p.insertAdjacentText('afterend', '\n\n');
+            });
+            temp.querySelectorAll('div').forEach(div => {
+                div.insertAdjacentText('afterend', '\n');
+            });
+            
+            return temp.textContent.trim();
+        }
+
+        function t(key) {
+            return translations[currentLang][key];
+        }
+
+        function updateEmailCount() {
+            const text = document.getElementById('emailList').value.trim();
+            if (!text) {
+                document.getElementById('emailCount').textContent = '';
+                return;
+            }
+            const emails = text.split(/[,\n]+/).map(e => e.trim()).filter(e => e);
+            document.getElementById('emailCount').textContent = `${emails.length} ${t('emailsDetected')}`;
+        }
+
+        document.getElementById('emailList').addEventListener('input', updateEmailCount);
+
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileInfo').textContent = `${t('fileSelected')} ${file.name}`;
+
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    extractedEmails = [];
+                    recipientsData = [];
+                    const data = results.data;
+
+                    for (let row of data) {
+                        let email = null;
+                        let firstName = null;
+                        let lastName = null;
+
+                        for (let key in row) {
+                            const value = row[key] ? row[key].trim() : '';
+                            const keyLower = key.toLowerCase().trim();
+                            
+                            if (isValidEmail(value)) {
+                                email = value;
+                            }
+                            
+                            if (keyLower.includes('prenom') || keyLower.includes('first') || keyLower.includes('firstname')) {
+                                firstName = value;
+                            }
+                            
+                            if (keyLower.includes('nom') || keyLower.includes('last') || keyLower.includes('lastname')) {
+                                lastName = value;
+                            }
+                        }
+
+                        if (email) {
+                            extractedEmails.push(email);
+                            recipientsData.push({
+                                email: email,
+                                firstName: firstName || '',
+                                lastName: lastName || ''
+                            });
+                        }
+                    }
+
+                    if (extractedEmails.length > 0) {
+                        document.getElementById('extractedEmails').style.display = 'block';
+                        let displayHTML = '<div style="margin-top: 10px;">';
+                        
+                        recipientsData.forEach(recipient => {
+                            const fullName = [recipient.firstName, recipient.lastName].filter(n => n).join(' ');
+                            if (fullName) {
+                                displayHTML += `${recipient.email} - <strong>${fullName}</strong><br>`;
+                            } else {
+                                displayHTML += `${recipient.email}<br>`;
+                            }
+                        });
+                        
+                        displayHTML += `</div><div style="margin-top: 10px; color: #056D1E; font-weight: 600;">
+                            ${t('total')} ${extractedEmails.length} ${t('emailsDetected')}
+                        </div>`;
+                        
+                        document.getElementById('emailListDisplay').innerHTML = displayHTML;
+                    } else {
+                        showAlert(t('invalidEmail'), 'error');
+                    }
+                },
+                error: function(error) {
+                    showAlert(t('readError') + ' ' + error.message, 'error');
+                }
+            });
+        });
+
+        document.getElementById('logoFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showAlert(t('invalidImageFile'), 'error');
+                return;
+            }
+
+            document.getElementById('logoInfo').textContent = `${t('logoSelected')} ${file.name}`;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                logoBase64 = event.target.result;
+                document.getElementById('logoImg').src = logoBase64;
+                document.getElementById('logoPreview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function removeLogo() {
+            logoBase64 = null;
+            document.getElementById('logoFile').value = '';
+            document.getElementById('logoInfo').textContent = '';
+            document.getElementById('logoPreview').style.display = 'none';
+            document.getElementById('logoImg').src = '';
+        }
+
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert ' + type;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        function generateSocialMediaFooter(socialLinks) {
+            if (!socialLinks || socialLinks.length === 0) return '';
+
+            const socialIcons = {
+                facebook: { icon: 'https://cdn-icons-png.flaticon.com/512/733/733547.png', color: '#1877f2', name: 'Facebook' },
+                twitter: { icon: 'https://cdn-icons-png.flaticon.com/512/5969/5969020.png', color: '#1da1f2', name: 'Twitter/X' },
+                linkedin: { icon: "https://cdn-icons-png.flaticon.com/512/145/145807.png", color: '#0077b5', name: 'LinkedIn' },
+                instagram: { icon: 'https://cdn-icons-png.flaticon.com/512/1384/1384063.png', color: '#e4405f', name: 'Instagram' },
+                youtube: { icon: 'https://cdn-icons-png.flaticon.com/512/1384/1384060.png', color: '#ff0000', name: 'YouTube' },
+                whatsapp: { icon: 'https://cdn-icons-png.flaticon.com/512/174/174879.png', color: '#25d366', name: 'WhatsApp' },
+                discord: { icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968756.png', color: '#5865F2', name: 'Discord' },
+                github: { icon: 'https://cdn-icons-png.flaticon.com/512/733/733553.png', color: '#333', name: 'GitHub' },
+                tiktok: { icon: 'https://cdn-icons-png.flaticon.com/512/3116/3116491.png', color: '#000000', name: 'TikTok' },
+                mastodon: { icon: 'https://images.seeklogo.com/logo-png/44/1/mastodon-logo-png_seeklogo-443645.png', color: '#3088d4', name: 'Mastodon' }
+            };
+
+            let footer = '<div class="social-icons" style="margin-top: 30px; text-align: center;">';
+           
+            socialLinks.forEach(social => {
+                const info = socialIcons[social.platform];
+                footer += `
+                    <a href="${social.url}" target="_blank" rel="noopener noreferrer"><img src="${info.icon}" alt="${info.name}"></a>
+                `;
+            });
+
+            footer += '</div>';
+            return footer;
+        }
+
+        function extractBase64Data(base64String) {
+            if (!base64String) return null;
+            // Extraire le type MIME et les données
+            const matches = base64String.match(/^data:(.+);base64,(.+)$/);
+            if (matches) {
+                return {
+                    mimeType: matches[1],
+                    data: matches[2]
+                };
+            }
+            return null;
+        }
+
+        function sendEmails() {
+            const subject = document.getElementById('subject').value.trim();
+            const messageEditor = document.getElementById('messageEditor');
+            const messageHTML = messageEditor.innerHTML.trim();
+            const messagePlainText = htmlToPlainText(messageHTML);
+            const signature = document.getElementById('signature').value.trim();
+            const manualEmails = document.getElementById('emailList').value.trim();
+
+            if (!subject) {
+                showAlert(t('enterSubject'), 'error');
+                return;
+            }
+
+            if (!messageHTML || messageHTML === '<br>' || messageEditor.textContent.trim() === '') {
+                showAlert(t('writeMessage'), 'error');
+                return;
+            }
+
+            let allRecipients = [...recipientsData];
+            
+            if (manualEmails) {
+                const manual = manualEmails.split(/[,\n]+/).map(e => e.trim()).filter(e => e && isValidEmail(e));
+                manual.forEach(email => {
+                    allRecipients.push({
+                        email: email,
+                        firstName: '',
+                        lastName: ''
+                    });
+                });
+            }
+
+            if (allRecipients.length === 0) {
+                showAlert(t('enterEmail'), 'error');
+                return;
+            }
+
+            // Collecter les liens des réseaux sociaux
+            const socialLinks = [];
+            ['facebook', 'twitter', 'linkedin', 'instagram', 'youtube', 'whatsapp', 'tiktok', 'mastodon', 'github', 'discord'].forEach(platform => {
+                const url = document.getElementById(platform).value.trim();
+                if (url) {
+                    socialLinks.push({ platform, url });
+                }
+            });
+
+            // Construire le message HTML complet
+            let fullMessageHTML = '<div class="content" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">';
+            fullMessageHTML += messageHTML;
+            
+            if (signature) {
+                fullMessageHTML += '<div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">';
+                fullMessageHTML += signature.replace(/\n/g, '<br>');
+                fullMessageHTML += '</div>';
+            }
+            
+            // Utiliser CID pour le logo au lieu de base64 inline
+            if (logoBase64) {
+                fullMessageHTML += `<div style="text-align: center; margin-top: 20px;">
+                    <img src="cid:logo" alt="Logo" style="max-width: 200px; height: auto; display: block; margin: 0 auto;">
+                </div>`;
+            }
+
+            // Ajouter le footer avec les réseaux sociaux
+            fullMessageHTML += generateSocialMediaFooter(socialLinks);
+            fullMessageHTML += '</div>';
+
+            // Construire le message plain text
+            let fullMessagePlainText = messagePlainText;
+            if (signature) {
+                fullMessagePlainText += '\n\n' + signature;
+            }
+            if (socialLinks.length > 0) {
+                fullMessagePlainText += '\n\nFollow us on:\n';
+                socialLinks.forEach(social => {
+                    fullMessagePlainText += `${social.platform}: ${social.url}\n`;
+                });
+            }
+
+            // Extraire les données du logo
+            let logoData = null;
+            if (logoBase64) {
+                logoData = extractBase64Data(logoBase64);
+            }
+
+            const emailBody = {
+                subject: subject,
+                messageHTML: fullMessageHTML,
+                messagePlainText: fullMessagePlainText,
+                signature: signature,
+                manualEmails: manualEmails || "",
+                Recipients: allRecipients,
+                logoBase64:  '<br><img src="' + logoBase64 + '" style="max-width: 200px; margin-top: 10px;">',
+                socialLinks: socialLinks.length > 0 ? socialLinks : []
+            };
+
+            console.log('=== EMAIL BODY OBJECT ===');
+            console.log(JSON.stringify(emailBody, null, 2));
+
+            fetch('/sendemails', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(emailBody)
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json().then(data => ({ status: response.status, data }));
+            })
+            .then(({ status, data }) => {
+                console.log('Response data:', data);
+                if (status === 200 || status === 201) {
+                    showAlert('✅ Emails sent successfully!', 'success');
+                    
+                    // Réinitialiser le formulaire après succès
+                    document.getElementById('subject').value = '';
+                    document.getElementById('messageEditor').innerHTML = '';
+                    document.getElementById('signature').value = '';
+                    document.getElementById('emailList').value = '';
+                    ['facebook', 'twitter', 'linkedin', 'instagram', 'youtube', 'whatsapp'].forEach(platform => {
+                        document.getElementById(platform).value = '';
+                    });
+                    extractedEmails = [];
+                    recipientsData = [];
+                    removeLogo();
+                    document.getElementById('extractedEmails').style.display = 'none';
+                    updateEmailCount();
+                } else {
+                    showAlert(`❌ Error ${status}: ${data.detail || data.message || 'Unknown error'}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                showAlert('❌ Network error: ' + error.message, 'error');
+            });
+
+            console.log('=== EMAIL DATA ===');
+            console.log('Subject:', subject);
+            console.log('\n--- HTML VERSION ---');
+            console.log(fullMessageHTML);
+            console.log('\n--- PLAIN TEXT VERSION ---');
+            console.log(fullMessagePlainText);
+            console.log('\n--- RECIPIENTS ---');
+            console.log('Total recipients:', allRecipients.length);
+            console.log('Recipients with details:', allRecipients);
+            console.log('\n--- SIGNATURE ---');
+            console.log('Signature:', signature);
+            console.log('Logo included:', logoBase64 ? 'Yes' : 'No');
+            console.log('\n--- SOCIAL MEDIA ---');
+            console.log('Social links:', socialLinks);
+        }
+    </script>
+</body>
+</html>
